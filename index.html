@@ -7,7 +7,20 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="app-shell">
+    <section class="access-gate" id="accessGate" aria-labelledby="accessTitle" hidden>
+      <form class="access-card" id="accessForm">
+        <p class="eyebrow">Private Tracker</p>
+        <h1 id="accessTitle">Enter password</h1>
+        <label for="accessPassword">
+          Password
+          <input id="accessPassword" type="password" autocomplete="current-password" required />
+        </label>
+        <p class="access-error" id="accessError" role="alert" hidden>That password did not work.</p>
+        <button class="primary-button" type="submit">Unlock</button>
+      </form>
+    </section>
+
+    <div class="app-shell" id="appShell" hidden>
       <header class="topbar">
         <div>
           <p class="eyebrow">Summer Goals</p>
@@ -18,6 +31,7 @@
           <button class="date-pill" id="todayButton" type="button">Today</button>
           <input id="datePicker" type="date" aria-label="Selected date" />
           <button class="icon-button" id="nextDay" type="button" title="Next day" aria-label="Next day">&gt;</button>
+          <button class="ghost-button lock-button" id="lockApp" type="button">Lock</button>
         </div>
       </header>
 

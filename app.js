@@ -1,4 +1,6 @@
 const STORAGE_KEY = "summer-daily-goal-tracker-v1";
+const ACCESS_SESSION_KEY = "summer-daily-goal-tracker-unlocked";
+const ACCESS_PASSWORD = "summer2026";
 
 const categories = {
   math: { label: "Math", bg: "#e0e7ff", ink: "#3730a3" },
@@ -49,6 +51,11 @@ const defaultState = {
 };
 
 const els = {
+  appShell: document.querySelector("#appShell"),
+  accessGate: document.querySelector("#accessGate"),
+  accessForm: document.querySelector("#accessForm"),
+  accessPassword: document.querySelector("#accessPassword"),
+  accessError: document.querySelector("#accessError"),
   kidNameHeading: document.querySelector("#kidNameHeading"),
   kidName: document.querySelector("#kidName"),
   kidInitial: document.querySelector("#kidInitial"),
@@ -67,6 +74,7 @@ const els = {
   prevDay: document.querySelector("#prevDay"),
   nextDay: document.querySelector("#nextDay"),
   todayButton: document.querySelector("#todayButton"),
+  lockApp: document.querySelector("#lockApp"),
   datePicker: document.querySelector("#datePicker"),
   monthGrid: document.querySelector("#monthGrid"),
   monthLabel: document.querySelector("#monthLabel"),
@@ -831,6 +839,54 @@ async function importTrackerData(event) {
   }
 }
 
+function isAccessUnlocked() {
+  return sessionStorage.getItem(ACCESS_SESSION_KEY) === "true";
+}
+
+function showAccessGate() {
+  hideWeeklyCelebration();
+  delete document.body.dataset.kidTheme;
+  els.appShell.hidden = true;
+  els.accessGate.hidden = false;
+  els.accessPassword.value = "";
+  els.accessError.hidden = true;
+  window.requestAnimationFrame(() => els.accessPassword.focus());
+}
+
+function showApp() {
+  els.accessGate.hidden = true;
+  els.appShell.hidden = false;
+  render();
+}
+
+function handleAccessSubmit(event) {
+  event.preventDefault();
+  const typedPassword = els.accessPassword.value.trim();
+
+  if (typedPassword === ACCESS_PASSWORD) {
+    sessionStorage.setItem(ACCESS_SESSION_KEY, "true");
+    showApp();
+    return;
+  }
+
+  els.accessError.hidden = false;
+  els.accessPassword.select();
+}
+
+function lockApp() {
+  sessionStorage.removeItem(ACCESS_SESSION_KEY);
+  showAccessGate();
+}
+
+function initializeAccess() {
+  if (isAccessUnlocked()) {
+    showApp();
+    return;
+  }
+
+  showAccessGate();
+}
+
 function showToast(message) {
   els.toast.textContent = message;
   els.toast.classList.add("show");
@@ -860,6 +916,8 @@ els.datePicker.addEventListener("change", () => {
   render();
 });
 
+els.accessForm.addEventListener("submit", handleAccessSubmit);
+els.lockApp.addEventListener("click", lockApp);
 els.categoryFilter.addEventListener("change", renderGoals);
 els.openGoalForm.addEventListener("click", () => openGoalDialog());
 els.goalForm.addEventListener("submit", handleGoalSubmit);
@@ -886,4 +944,4 @@ els.profileDialog.addEventListener("click", (event) => {
   if (event.target === els.profileDialog) els.profileDialog.close();
 });
 
-render();
+initializeAccess();
